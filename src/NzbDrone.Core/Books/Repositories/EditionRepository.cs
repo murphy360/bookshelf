@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NzbDrone.Common.EnsureThat;
@@ -9,6 +10,7 @@ namespace NzbDrone.Core.Books
     public interface IEditionRepository : IBasicRepository<Edition>
     {
         List<Edition> GetAllMonitoredEditions();
+        Dictionary<string, int> GetLanguageCounts();
         Edition FindByForeignEditionId(string foreignEditionId);
         List<Edition> FindByBook(IEnumerable<int> ids);
         List<Edition> FindByAuthor(int id);
@@ -28,6 +30,16 @@ namespace NzbDrone.Core.Books
         public List<Edition> GetAllMonitoredEditions()
         {
             return Query(x => x.Monitored == true);
+        }
+
+        // The number of editions per language label, as stored (not mapped to a code)
+        public Dictionary<string, int> GetLanguageCounts()
+        {
+            using (var conn = _database.OpenConnection())
+            {
+                return Dapper.SqlMapper.Query(conn, "SELECT \"Language\", COUNT(*) AS \"Count\" FROM \"Editions\" WHERE \"Language\" IS NOT NULL AND \"Language\" <> '' GROUP BY \"Language\"")
+                    .ToDictionary(x => (string)x.Language, x => (int)Convert.ToInt32(x.Count));
+            }
         }
 
         public Edition FindByForeignEditionId(string foreignEditionId)

@@ -448,5 +448,26 @@ namespace NzbDrone.Core.Test.Profiles.Metadata
 
             result.Should().HaveCount(4);
         }
+
+        [Test]
+        public void FilterBooks_should_record_dropped_unrecognised_languages()
+        {
+            FilterEditionsByLanguage("eng,null", "eng", "Not A Language", "Dutch; Flemish", null);
+
+            Mocker.GetMock<IUnrecognisedLanguageTracker>()
+                .Verify(s => s.Record("Not A Language", "edition-1"), Times.Once());
+
+            Mocker.GetMock<IUnrecognisedLanguageTracker>()
+                .Verify(s => s.Record(It.IsAny<string>(), It.IsAny<string>()), Times.Once());
+        }
+
+        [Test]
+        public void FilterBooks_should_not_record_languages_when_no_languages_set()
+        {
+            FilterEditionsByLanguage("", "Not A Language");
+
+            Mocker.GetMock<IUnrecognisedLanguageTracker>()
+                .Verify(s => s.Record(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
+        }
     }
 }
