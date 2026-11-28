@@ -11644,6 +11644,9 @@
           },
           "embedMetadata": {
             "type": "boolean"
+          },
+          "guessEditionLanguage": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false

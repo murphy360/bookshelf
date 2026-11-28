@@ -160,6 +160,20 @@ function MetadataProvider(props) {
               </FormGroup>
 
             </FieldSet>
+
+            <FieldSet legend={translate('EditionLanguage')}>
+              <FormGroup>
+                <FormLabel>{translate('GuessEditionLanguage')}</FormLabel>
+
+                <FormInputGroup
+                  type={inputTypes.CHECK}
+                  name="guessEditionLanguage"
+                  helpText={translate('GuessEditionLanguageHelpText')}
+                  onChange={onInputChange}
+                  {...settings.guessEditionLanguage}
+                />
+              </FormGroup>
+            </FieldSet>
           </Form>
       }
     </div>
