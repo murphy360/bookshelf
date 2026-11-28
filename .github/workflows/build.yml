@@ -21,6 +21,12 @@ on:
       - "src/NzbDrone.Core/Localization/Core"
       - "src/Readarr.Api.*/openapi.json"
 
+# Fork: one run per branch at a time, so two quick merges into develop publish
+# their images in merge order (the later run waits for the earlier one).
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   DOTNET_VERSION: "6.0.427"
   READARR_VERSION: 0.4.21

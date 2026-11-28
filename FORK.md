@@ -22,7 +22,10 @@ written so it can be offered upstream on its own.
   failed tests stop the image from being published.
 - Pushes that change only `.github/` do not trigger CI (upstream's rule); run
   the workflow by hand (Actions, CI, Run workflow) after such a change.
-- This change is one fork-only commit. It is never offered upstream.
+- Runs for the same branch never overlap: a push to `develop` waits for the
+  run before it, so images are published in merge order. Pull request runs
+  are replaced by newer pushes instead.
+- These changes are fork-only commits. They are never offered upstream.
 
 ### Features
 
