@@ -361,6 +361,11 @@ namespace NzbDrone.Core.Test.Profiles.Metadata
 
         private List<Edition> FilterEditionsByLanguage(string allowedLanguages, params string[] editionLanguages)
         {
+            return FilterEditionsByLanguage(allowedLanguages, editionLanguages.Select(x => (x, "Edition", (string)null)).ToArray());
+        }
+
+        private List<Edition> FilterEditionsByLanguage(string allowedLanguages, params (string Language, string Title, string Overview)[] editionInfo)
+        {
             var profile = Builder<MetadataProfile>.CreateNew()
                 .With(p => p.Id = 1)
                 .With(p => p.MinPopularity = 0)
@@ -373,11 +378,12 @@ namespace NzbDrone.Core.Test.Profiles.Metadata
                 .With(p => p.Ignored = new List<string>())
                 .Build();
 
-            var editions = editionLanguages
-                .Select((language, i) => Builder<Edition>.CreateNew()
+            var editions = editionInfo
+                .Select((info, i) => Builder<Edition>.CreateNew()
                     .With(e => e.ForeignEditionId = $"edition-{i}")
-                    .With(e => e.Title = $"Edition {i}")
-                    .With(e => e.Language = language)
+                    .With(e => e.Title = $"{info.Title} {i}")
+                    .With(e => e.Language = info.Language)
+                    .With(e => e.Overview = info.Overview)
                     .With(e => e.PageCount = 0)
                     .Build())
                 .ToList();
@@ -447,6 +453,33 @@ namespace NzbDrone.Core.Test.Profiles.Metadata
             var result = FilterEditionsByLanguage("", "eng", "Dutch; Flemish", "Not A Language", null);
 
             result.Should().HaveCount(4);
+        }
+
+        [Test]
+        public void FilterBooks_should_not_guess_language_when_setting_is_off()
+        {
+            var result = FilterEditionsByLanguage("eng,null", (null, "La Battaglia del Labirinto", "Percy non ha nessuna intenzione di passare il primo anno di scuola superiore a combattere i mostri."));
+
+            result.Should().ContainSingle();
+            result[0].Language.Should().BeNull();
+        }
+
+        [Test]
+        public void FilterBooks_should_guess_missing_language_when_setting_is_on()
+        {
+            Mocker.GetMock<NzbDrone.Core.Configuration.IConfigService>()
+                .SetupGet(s => s.GuessEditionLanguage)
+                .Returns(true);
+
+            var result = FilterEditionsByLanguage("eng,null",
+                (null, "La Battaglia del Labirinto", "Percy non ha nessuna intenzione di passare il primo anno di scuola superiore a combattere i mostri."),
+                (null, "The Battle of the Labyrinth", "Percy Jackson isn't expecting freshman orientation to be any fun, and he has to fight the monsters of the labyrinth."),
+                (null, "Percy Jackson", null),
+                ("Dutch; Flemish", "The Lost Hero", "This edition says it is Dutch, so the guess must leave it alone."));
+
+            result.Select(x => x.Title).Should().BeEquivalentTo(new[] { "The Battle of the Labyrinth 1", "Percy Jackson 2" });
+            result.Single(x => x.Title == "The Battle of the Labyrinth 1").Language.Should().Be("eng");
+            result.Single(x => x.Title == "Percy Jackson 2").Language.Should().BeNull();
         }
     }
 }

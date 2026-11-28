@@ -6,6 +6,7 @@ using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Books;
 using NzbDrone.Core.Books.Calibre;
+using NzbDrone.Core.Configuration;
 using NzbDrone.Core.ImportLists;
 using NzbDrone.Core.Lifecycle;
 using NzbDrone.Core.MediaFiles;
@@ -42,6 +43,7 @@ namespace NzbDrone.Core.Profiles.Metadata
         private readonly IImportListFactory _importListFactory;
         private readonly IRootFolderService _rootFolderService;
         private readonly ITermMatcherService _termMatcherService;
+        private readonly IConfigService _configService;
         private readonly Logger _logger;
 
         public MetadataProfileService(IMetadataProfileRepository profileRepository,
@@ -52,6 +54,7 @@ namespace NzbDrone.Core.Profiles.Metadata
                                       IImportListFactory importListFactory,
                                       IRootFolderService rootFolderService,
                                       ITermMatcherService termMatcherService,
+                                      IConfigService configService,
                                       Logger logger)
         {
             _profileRepository = profileRepository;
@@ -62,6 +65,7 @@ namespace NzbDrone.Core.Profiles.Metadata
             _importListFactory = importListFactory;
             _rootFolderService = rootFolderService;
             _termMatcherService = termMatcherService;
+            _configService = configService;
             _logger = logger;
         }
 
@@ -180,6 +184,13 @@ namespace NzbDrone.Core.Profiles.Metadata
         {
             var allowedLanguages = profile.AllowedLanguages.IsNotNullOrWhiteSpace() ? new HashSet<string>(profile.AllowedLanguages.Trim(',').Split(',').Select(x => x.CanonicalizeLanguage())) : new HashSet<string>();
 
+            // Guess before hashing: editions hash by value, so changing one inside the set would lose it
+            if (_configService.GuessEditionLanguage)
+            {
+                editions = editions.ToList();
+                GuessMissingLanguages(editions);
+            }
+
             var hash = new HashSet<Edition>(editions);
 
             var localHash = new HashSet<string>(localEditions.Where(x => x.ManualAdd).Select(x => x.ForeignEditionId));
@@ -190,6 +201,20 @@ namespace NzbDrone.Core.Profiles.Metadata
             FilterByPredicate(hash, x => x.ForeignEditionId, localHash, profile, (x, p) => !p.Ignored.Any(i => MatchesTerms(x.Title, i)), "contains ignored terms");
 
             return hash.ToList();
+        }
+
+        private void GuessMissingLanguages(IEnumerable<Edition> editions)
+        {
+            foreach (var edition in editions.Where(x => x.Language.IsNullOrWhiteSpace()))
+            {
+                var guess = LanguageGuesser.Guess(edition.Title, edition.Overview);
+
+                if (guess != null)
+                {
+                    _logger.Trace("Guessed language {0} for edition {1}", guess, edition);
+                    edition.Language = guess;
+                }
+            }
         }
 
         private static bool IsLanguageAllowed(string language, HashSet<string> allowedLanguages)
