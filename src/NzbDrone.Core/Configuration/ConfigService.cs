@@ -322,6 +322,13 @@ namespace NzbDrone.Core.Configuration
             set { SetValue("EmbedMetadata", value); }
         }
 
+        public string LanguageAliases
+        {
+            get { return GetValue("LanguageAliases", string.Empty); }
+
+            set { SetValue("LanguageAliases", value ?? string.Empty); }
+        }
+
         public int FirstDayOfWeek
         {
             get { return GetValueInt("FirstDayOfWeek", (int)CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek); }

@@ -60,6 +60,7 @@ const writeBookTagOptions = [
 
 function MetadataProvider(props) {
   const {
+    advancedSettings,
     isFetching,
     error,
     settings,
@@ -160,6 +161,26 @@ function MetadataProvider(props) {
               </FormGroup>
 
             </FieldSet>
+
+            {
+              advancedSettings &&
+                <FieldSet legend={translate('EditionLanguage')}>
+                  <FormGroup
+                    advancedSettings={advancedSettings}
+                    isAdvanced={true}
+                  >
+                    <FormLabel>{translate('LanguageAliases')}</FormLabel>
+
+                    <FormInputGroup
+                      type={inputTypes.TEXT_AREA}
+                      name="languageAliases"
+                      helpText={translate('LanguageAliasesHelpText')}
+                      onChange={onInputChange}
+                      {...settings.languageAliases}
+                    />
+                  </FormGroup>
+                </FieldSet>
+            }
           </Form>
       }
     </div>
@@ -168,6 +189,7 @@ function MetadataProvider(props) {
 }
 
 MetadataProvider.propTypes = {
+  advancedSettings: PropTypes.bool.isRequired,
   isFetching: PropTypes.bool.isRequired,
   error: PropTypes.object,
   settings: PropTypes.object.isRequired,

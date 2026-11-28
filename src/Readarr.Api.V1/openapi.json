@@ -11637,6 +11637,10 @@
           },
           "embedMetadata": {
             "type": "boolean"
+          },
+          "languageAliases": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
