@@ -45,6 +45,10 @@ Listed here as they land, newest last, each with its upstream status.
   (`English (United States)`, `American English`, `Farsi`, `Flemish`), and
   lists such as `English, Spanish` (the first language known). See
   [Language aliases](#language-aliases). Intended for upstream.
+- **Unrecognised edition languages health check** (System, Status, a notice):
+  lists edition language labels that map to no code, with the number of
+  editions, from the Editions table and from editions the profile dropped
+  since start-up. Intended for upstream.
 
 ## Language aliases
 
@@ -63,6 +67,11 @@ order:
 A label none of these map is a language Bookshelf does not know: a profile
 that lists languages drops that edition, even if it allows `null` (no
 language).
+
+System, Status lists such labels ("Unrecognised edition languages") with the
+number of editions: those stored, plus those a profile dropped since
+Bookshelf started (kept in memory only). The check runs on the health check
+schedule, after an author refresh or delete, and after settings are saved.
 
 To map such a label, add a line to `language_aliases.json`: the label in
 lower case, then an ISO 639-3 code from `by3.json`. A test checks that every

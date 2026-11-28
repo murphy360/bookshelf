@@ -44,6 +44,7 @@ namespace NzbDrone.Core.Profiles.Metadata
         private readonly IRootFolderService _rootFolderService;
         private readonly ITermMatcherService _termMatcherService;
         private readonly IConfigService _configService;
+        private readonly IUnrecognisedLanguageTracker _unrecognisedLanguages;
         private readonly Logger _logger;
 
         public MetadataProfileService(IMetadataProfileRepository profileRepository,
@@ -55,6 +56,7 @@ namespace NzbDrone.Core.Profiles.Metadata
                                       IRootFolderService rootFolderService,
                                       ITermMatcherService termMatcherService,
                                       IConfigService configService,
+                                      IUnrecognisedLanguageTracker unrecognisedLanguages,
                                       Logger logger)
         {
             _profileRepository = profileRepository;
@@ -66,6 +68,7 @@ namespace NzbDrone.Core.Profiles.Metadata
             _rootFolderService = rootFolderService;
             _termMatcherService = termMatcherService;
             _configService = configService;
+            _unrecognisedLanguages = unrecognisedLanguages;
             _logger = logger;
         }
 
@@ -196,7 +199,7 @@ namespace NzbDrone.Core.Profiles.Metadata
             var localHash = new HashSet<string>(localEditions.Where(x => x.ManualAdd).Select(x => x.ForeignEditionId));
             localHash.UnionWith(localFiles.Select(x => x.Edition.Value.ForeignEditionId));
 
-            FilterByPredicate(hash, x => x.ForeignEditionId, localHash, profile, (x, p) => !allowedLanguages.Any() || IsLanguageAllowed(x.Language, allowedLanguages), "edition language not allowed");
+            FilterByPredicate(hash, x => x.ForeignEditionId, localHash, profile, (x, p) => !allowedLanguages.Any() || IsLanguageAllowed(x, allowedLanguages, localHash), "edition language not allowed");
             FilterByPredicate(hash, x => x.ForeignEditionId, localHash, profile, (x, p) => !p.SkipMissingIsbn || x.Isbn13.IsNotNullOrWhiteSpace() || x.Asin.IsNotNullOrWhiteSpace(), "isbn and asin is missing");
             FilterByPredicate(hash, x => x.ForeignEditionId, localHash, profile, (x, p) => !p.Ignored.Any(i => MatchesTerms(x.Title, i)), "contains ignored terms");
 
@@ -217,14 +220,20 @@ namespace NzbDrone.Core.Profiles.Metadata
             }
         }
 
-        private static bool IsLanguageAllowed(string language, HashSet<string> allowedLanguages)
+        private bool IsLanguageAllowed(Edition edition, HashSet<string> allowedLanguages, HashSet<string> localEditions)
         {
-            var code = language.CanonicalizeLanguage();
+            var code = edition.Language.CanonicalizeLanguage();
 
             // "null" in the allowed list means editions that name no language. A language we
             // cannot map is still a language, so it must not pass as "null".
-            if (code == null && language.IsNotNullOrWhiteSpace())
+            if (code == null && edition.Language.IsNotNullOrWhiteSpace())
             {
+                // Dropped editions are not stored, so note the label for the health check
+                if (!localEditions.Contains(edition.ForeignEditionId))
+                {
+                    _unrecognisedLanguages.Record(edition.Language, edition.ForeignEditionId);
+                }
+
                 return false;
             }
 
