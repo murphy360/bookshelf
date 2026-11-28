@@ -517,6 +517,8 @@
   "Label": "Label",
   "LabelIsRequired": "Label is required",
   "Language": "Language",
+  "LanguageAliases": "Language Aliases",
+  "LanguageAliasesHelpText": "Edition language labels to map, one per line as label = ISO 639-3 code, for example: farsi = fas. Applied on top of the built-in aliases; invalid lines are ignored",
   "Large": "Large",
   "LastDuration": "Last Duration",
   "LastExecution": "Last Execution",

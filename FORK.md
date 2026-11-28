@@ -49,6 +49,11 @@ Listed here as they land, newest last, each with its upstream status.
   lists edition language labels that map to no code, with the number of
   editions, from the Editions table and from editions the profile dropped
   since start-up. Intended for upstream.
+- **Language aliases setting** (Settings, Metadata, Edition Language, shown
+  with advanced settings): `label = code` lines applied on top of
+  `language_aliases.json`, stored in the Config table and returned as
+  `languageAliases` by `/api/v1/config/metadataprovider`. Intended for
+  upstream.
 
 ## Language aliases
 
@@ -73,9 +78,22 @@ number of editions: those stored, plus those a profile dropped since
 Bookshelf started (kept in memory only). The check runs on the health check
 schedule, after an author refresh or delete, and after settings are saved.
 
-To map such a label, add a line to `language_aliases.json`: the label in
-lower case, then an ISO 639-3 code from `by3.json`. A test checks that every
-alias maps to a known code. Please offer new aliases upstream.
+To map such a label on one install, use Settings, Metadata, Language Aliases
+(shown with advanced settings): one `label = code` per line, for example
+
+    português = por
+    brezhoneg = bre
+
+The code must be an ISO 639-3 code from `by3.json`; labels are matched in
+lower case; blank lines, lines starting with `#` and invalid lines are
+ignored (and logged). These lines take precedence over every other mapping,
+built-in names included. Saving the settings applies them at once and
+re-runs the health check; editions already dropped come back at the next
+author refresh.
+
+To map a label for everyone, add a line to `language_aliases.json`: the
+label in lower case, then an ISO 639-3 code from `by3.json`. A test checks
+that every alias maps to a known code. Please offer new aliases upstream.
 
 ## Keeping in step with upstream
 
