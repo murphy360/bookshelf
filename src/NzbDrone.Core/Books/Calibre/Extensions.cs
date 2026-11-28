@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -62,6 +63,23 @@ namespace NzbDrone.Core.Books.Calibre
             }
 
             return JsonSerializer.Deserialize<Dictionary<string, string>>(data);
+        }
+
+        // The distinct languages of a set of editions: ISO 639-3 codes where known, any other
+        // non-empty value as given. Editions with no language add nothing.
+        public static List<string> DistinctLanguages(this IEnumerable<string> languages)
+        {
+            if (languages == null)
+            {
+                return new List<string>();
+            }
+
+            return languages
+                .Where(x => x.IsNotNullOrWhiteSpace())
+                .Select(x => x.CanonicalizeLanguage() ?? x.Trim())
+                .Distinct()
+                .OrderBy(x => x, StringComparer.Ordinal)
+                .ToList();
         }
 
         // Translated from https://github.com/kovidgoyal/calibre/blob/ba06b7452228cfde9114e4735fb8d5785fba4955/src/calibre/utils/localization.py#L430
