@@ -1,0 +1,36 @@
+# Upstream ledger
+
+Fork of [pennydreadful/bookshelf](https://github.com/pennydreadful/bookshelf). Patches this fork carries and where each one stands upstream. The process is the owner's `upstream-fix` skill. The daily "Upstream PR watcher" reads this file. Feature details are in [FORK.md](FORK.md).
+
+- **Upstream default branch:** `develop`
+- **Carry branch (image built from it):** `develop` (upstream comes in by merge, never rebase)
+- **Tracking issue:** murphy360/tome#149
+- **Upstream rules:** no CONTRIBUTING file. CLA: `CLA.md` (Readarr individual CLA, inherited); no CLA bot seen on PRs. AI policy: none found. PR template: none.
+- **Upstream activity (checked 2026-11-28):** last commit 2026-09-11; last merges 2026-09-10; 9 other PRs open with no response (oldest 2026-09-21). Expect a long wait. Do not nudge.
+- **Test command (Docker, from the repo root):** `docker run --rm -v $PWD:/src -w /src mcr.microsoft.com/dotnet/sdk:6.0 dotnet test src/NzbDrone.Core.Test/Readarr.Core.Test.csproj -p:RuntimeIdentifier= --filter <fixtures>` (language fixtures: `CanonicalizeLanguageFixture`, `MetadataProfileServiceFixture`). Then give files back to uid 1000.
+- **Released means:** no GitHub releases upstream. A fix is released once upstream's `ghcr.io/pennydreadful/bookshelf:softcover` image is built from a `develop` commit that contains the merge.
+- **Rollback:** `ghcr.io/pennydreadful/bookshelf:softcover` plus a config folder backup (dontpanic keeps one per change).
+
+## Patches
+
+| Patch | Fork branch / PR | Upstream issue | Upstream PR | Offer branch | Status | Drop when |
+|---|---|---|---|---|---|---|
+| A. Language names, aliases, unknown language is not `null` | `fix/language-mapping` (#2, #5) | #52 (related) | #203 | `offer/language-mapping` | offered | released upstream |
+| B. `languages` on books in the API | (#2) | none | none | `offer/book-languages` | queued | released upstream |
+| C. Unrecognised edition languages health check | (#6) | none | none | `offer/unrecognised-language-health-check` | queued | released upstream |
+| D. Language aliases setting | (#7) | none | none | `offer/language-alias-setting` | queued | released upstream |
+| Guess edition language (off by default) | `feat/guess-edition-language` (#3) | none | none | none | local | upstream has an equivalent |
+
+Offer order: B, C and D each wait for a maintainer response on the open PR (one open PR at a time). Draft texts: `~/Software/bookshelf-upstream-pr-*.md` on dontpanic.
+
+## Fork-only commits
+
+Never offered upstream.
+
+- CI that publishes one `ghcr.io/murphy360/bookshelf:softcover` amd64 image (#4, #9).
+- Live metadata server tests do not block the image (#4).
+
+## Log
+
+- 2026-11-28: forked; A, B, C, D and the guess feature merged into `develop`; fork image deployed as bookshelf-audio on dontpanic.
+- 2026-11-28: A offered as pennydreadful/bookshelf#203 (owner said yes).
