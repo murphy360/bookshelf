@@ -39,6 +39,34 @@ Listed here as they land, newest last, each with its upstream status.
   when the author is refreshed. A small word-list and script check, no
   dependencies; it leaves the language empty when unsure. Turning it off
   clears the guesses at the next refresh. Fork only for now.
+- **Language aliases**: labels the ISO tables do not list map through
+  `src/NzbDrone.Core/Books/Calibre/Languages/language_aliases.json`: retired
+  codes (`iw`, `in`, `ji`, `mo`, `jw`), regional and informal names
+  (`English (United States)`, `American English`, `Farsi`, `Flemish`), and
+  lists such as `English, Spanish` (the first language known). See
+  [Language aliases](#language-aliases). Intended for upstream.
+
+## Language aliases
+
+Edition languages come from the metadata source as free text. Bookshelf maps
+them to ISO 639-3 codes, which is what metadata profiles compare. It tries, in
+order:
+
+1. the whole label as an alias, code (`en`, `eng`, `en-US`) or ISO name
+   (`Dutch`, `Greek, Modern (1453-)`);
+2. the label without a trailing region in brackets or trailing dots
+   (`English (United States)`, `eng.`), the inverted form
+   (`Bokmål, Norwegian`) and a regional adjective (`American English`);
+3. each name of a `;` list (`Dutch; Flemish`);
+4. each language of a `,` or ` and ` list (`English, Spanish`).
+
+A label none of these map is a language Bookshelf does not know: a profile
+that lists languages drops that edition, even if it allows `null` (no
+language).
+
+To map such a label, add a line to `language_aliases.json`: the label in
+lower case, then an ISO 639-3 code from `by3.json`. A test checks that every
+alias maps to a known code. Please offer new aliases upstream.
 
 ## Keeping in step with upstream
 
