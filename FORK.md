@@ -23,7 +23,17 @@ written so it can be offered upstream on its own.
 
 Listed here as they land, newest last, each with its upstream status.
 
-- (none yet)
+- **Edition languages that list alternative names** (`Dutch; Flemish`,
+  `Catalan; Valencian` and similar) map to their ISO 639-3 code instead of
+  passing as "no language"; an unmapped non-empty language no longer passes a
+  profile's `null` entry. Intended for upstream.
+- **`languages` on books**: `GET /api/v1/book` returns the distinct languages of
+  each book's editions. No migration. Intended for upstream.
+- **Guess edition language** (Settings, Metadata, off by default): for editions
+  whose metadata names no language, guess it from the title and description
+  when the author is refreshed. A small word-list and script check, no
+  dependencies; it leaves the language empty when unsure. Turning it off
+  clears the guesses at the next refresh. Fork only for now.
 
 ## Keeping in step with upstream
 
