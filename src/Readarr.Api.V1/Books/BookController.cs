@@ -74,6 +74,7 @@ namespace Readarr.Api.V1.Books
             {
                 var editionTask = Task.Run(() => _editionService.GetAllMonitoredEditions());
                 var metadataTask = Task.Run(() => _authorService.GetAllAuthors());
+                var languageTask = Task.Run(() => _editionService.GetLanguagesByBook());
                 var books = _bookService.GetAllBooks();
 
                 var editions = editionTask.GetAwaiter().GetResult().GroupBy(x => x.BookId).ToDictionary(x => x.Key, y => y.ToList());
@@ -93,7 +94,16 @@ namespace Readarr.Api.V1.Books
                     }
                 }
 
-                return MapToResource(books, false);
+                // Only the monitored editions are loaded here, so take the languages of all editions
+                var languages = languageTask.GetAwaiter().GetResult();
+                var resources = MapToResource(books, false);
+
+                foreach (var resource in resources)
+                {
+                    resource.Languages = languages.GetValueOrDefault(resource.Id) ?? new List<string>();
+                }
+
+                return resources;
             }
 
             if (authorId.HasValue)

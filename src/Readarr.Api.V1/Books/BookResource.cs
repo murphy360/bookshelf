@@ -4,6 +4,7 @@ using System.Linq;
 using Newtonsoft.Json;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Books;
+using NzbDrone.Core.Books.Calibre;
 using NzbDrone.Core.MediaCover;
 using Readarr.Api.V1.Author;
 using Readarr.Http.REST;
@@ -37,6 +38,9 @@ namespace Readarr.Api.V1.Books
         public string RemoteCover { get; set; }
         public DateTime? LastSearchTime { get; set; }
         public List<EditionResource> Editions { get; set; }
+
+        // The distinct languages of the book's editions (ISO 639-3 where known)
+        public List<string> Languages { get; set; }
 
         //Hiding this so people don't think its usable (only used to set the initial state)
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
@@ -81,7 +85,8 @@ namespace Readarr.Api.V1.Books
                 Links = model.Links.Concat(selectedEdition?.Links ?? new List<Links>()).ToList(),
                 Ratings = selectedEdition?.Ratings ?? new Ratings(),
                 Added = model.Added,
-                LastSearchTime = model.LastSearchTime
+                LastSearchTime = model.LastSearchTime,
+                Languages = model.Editions?.Value?.Select(x => x.Language).DistinctLanguages() ?? new List<string>()
             };
         }
 
