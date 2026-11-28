@@ -17,6 +17,11 @@ written so it can be offered upstream on its own.
   `HARDCOVER` unset. It stays compatible with existing Readarr and Bookshelf
   softcover databases.
 - No `hardcover` image and no `arm64` build. Use upstream's images for those.
+- Tests in `NzbDrone.Core.Test.MetadataSource` call the live metadata server
+  and fail when it rate-limits CI. They are still reported, but only other
+  failed tests stop the image from being published.
+- Pushes that change only `.github/` do not trigger CI (upstream's rule); run
+  the workflow by hand (Actions, CI, Run workflow) after such a change.
 - This change is one fork-only commit. It is never offered upstream.
 
 ### Features
