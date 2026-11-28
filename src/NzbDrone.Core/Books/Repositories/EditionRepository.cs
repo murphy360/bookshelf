@@ -11,6 +11,7 @@ namespace NzbDrone.Core.Books
     public interface IEditionRepository : IBasicRepository<Edition>
     {
         List<Edition> GetAllMonitoredEditions();
+        Dictionary<string, int> GetLanguageCounts();
         Edition FindByForeignEditionId(string foreignEditionId);
         List<Edition> FindByBook(IEnumerable<int> ids);
         List<Edition> FindByAuthor(int id);
@@ -31,6 +32,16 @@ namespace NzbDrone.Core.Books
         public List<Edition> GetAllMonitoredEditions()
         {
             return Query(x => x.Monitored == true);
+        }
+
+        // The number of editions per language label, as stored (not mapped to a code)
+        public Dictionary<string, int> GetLanguageCounts()
+        {
+            using (var conn = _database.OpenConnection())
+            {
+                return conn.Query<LanguageCount>("SELECT \"Language\", COUNT(*) AS \"Count\" FROM \"Editions\" WHERE \"Language\" IS NOT NULL AND \"Language\" <> '' GROUP BY \"Language\"")
+                    .ToDictionary(x => x.Language, x => (int)x.Count);
+            }
         }
 
         public Edition FindByForeignEditionId(string foreignEditionId)
@@ -113,6 +124,12 @@ namespace NzbDrone.Core.Books
             Ensure.That(allEditions.Count(x => x.Monitored) == 1).IsTrue();
             UpdateMany(allEditions);
             return allEditions;
+        }
+
+        private class LanguageCount
+        {
+            public string Language { get; set; }
+            public long Count { get; set; }
         }
 
         private class EditionLanguage

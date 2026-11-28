@@ -1025,6 +1025,8 @@
   "UILanguageHelpTextWarning": "Browser Reload Required",
   "UISettings": "UI Settings",
   "UISettingsSummary": "Calendar, date and color impaired options",
+  "UnrecognisedEditionLanguagesHealthCheckMessage": "Unrecognised edition languages: {0}. Add language aliases to map them to a language",
+  "UnrecognisedEditionLanguagesMore": "and {0} more",
   "URLBase": "URL Base",
   "Ui": "UI",
   "UnableToAddANewDownloadClientPleaseTryAgain": "Unable to add a new download client, please try again.",

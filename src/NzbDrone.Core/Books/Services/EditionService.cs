@@ -13,6 +13,7 @@ namespace NzbDrone.Core.Books
         Edition GetEdition(int id);
         Edition GetEditionByForeignEditionId(string foreignEditionId);
         List<Edition> GetAllMonitoredEditions();
+        Dictionary<string, int> GetLanguageCounts();
         void InsertMany(List<Edition> editions);
         void UpdateMany(List<Edition> editions);
         void DeleteMany(List<Edition> editions);
@@ -53,6 +54,11 @@ namespace NzbDrone.Core.Books
         public List<Edition> GetAllMonitoredEditions()
         {
             return _editionRepository.GetAllMonitoredEditions();
+        }
+
+        public Dictionary<string, int> GetLanguageCounts()
+        {
+            return _editionRepository.GetLanguageCounts();
         }
 
         public void InsertMany(List<Edition> editions)
