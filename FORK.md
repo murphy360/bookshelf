@@ -29,7 +29,8 @@ written so it can be offered upstream on its own.
 
 ### Features
 
-Listed here as they land, newest last, each with its upstream status.
+Listed here as they land, newest last. Where each one stands upstream is in
+[UPSTREAM.md](UPSTREAM.md).
 
 - **Edition languages that list alternative names** (`Dutch; Flemish`,
   `Catalan; Valencian` and similar) map to their ISO 639-3 code instead of
