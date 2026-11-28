@@ -23,6 +23,7 @@ namespace NzbDrone.Core.Books
         Edition FindByTitle(int authorMetadataId, string title);
         Edition FindByTitleInexact(int authorMetadataId, string title);
         List<Edition> GetCandidates(int authorMetadataId, string title);
+        Dictionary<int, List<string>> GetLanguagesByBook();
         List<Edition> SetMonitored(Edition edition);
     }
 
@@ -125,6 +126,11 @@ namespace NzbDrone.Core.Books
             }
 
             return output.DistinctBy(x => x.Id).ToList();
+        }
+
+        public Dictionary<int, List<string>> GetLanguagesByBook()
+        {
+            return _editionRepository.GetLanguagesByBook();
         }
 
         public List<Edition> SetMonitored(Edition edition)

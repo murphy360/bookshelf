@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
+using Dapper;
 using NzbDrone.Common.EnsureThat;
+using NzbDrone.Core.Books.Calibre;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Messaging.Events;
 
@@ -16,6 +18,7 @@ namespace NzbDrone.Core.Books
         Edition FindByTitle(int authorMetadataId, string title);
         List<Edition> GetEditionsForRefresh(int bookId, List<string> foreignEditionIds);
         List<Edition> SetMonitored(Edition edition);
+        Dictionary<int, List<string>> GetLanguagesByBook();
     }
 
     public class EditionRepository : BasicRepository<Edition>, IEditionRepository
@@ -93,6 +96,16 @@ namespace NzbDrone.Core.Books
                 .FirstOrDefault();
         }
 
+        public Dictionary<int, List<string>> GetLanguagesByBook()
+        {
+            using (var conn = _database.OpenConnection())
+            {
+                return conn.Query<EditionLanguage>("SELECT \"BookId\", \"Language\" FROM \"Editions\" WHERE \"Language\" IS NOT NULL")
+                    .GroupBy(x => x.BookId)
+                    .ToDictionary(x => x.Key, x => x.Select(y => y.Language).DistinctLanguages());
+            }
+        }
+
         public List<Edition> SetMonitored(Edition edition)
         {
             var allEditions = FindByBook(new[] { edition.BookId });
@@ -100,6 +113,12 @@ namespace NzbDrone.Core.Books
             Ensure.That(allEditions.Count(x => x.Monitored) == 1).IsTrue();
             UpdateMany(allEditions);
             return allEditions;
+        }
+
+        private class EditionLanguage
+        {
+            public int BookId { get; set; }
+            public string Language { get; set; }
         }
     }
 }
