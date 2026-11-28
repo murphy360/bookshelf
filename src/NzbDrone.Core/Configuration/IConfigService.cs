@@ -73,6 +73,7 @@ namespace NzbDrone.Core.Configuration
         bool UpdateCovers { get; set; }
         bool EmbedMetadata { get; set; }
         bool GuessEditionLanguage { get; set; }
+        string LanguageAliases { get; set; }
 
         //Forms Auth
         string RijndaelPassphrase { get; }

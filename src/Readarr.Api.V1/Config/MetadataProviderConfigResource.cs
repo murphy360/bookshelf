@@ -11,6 +11,7 @@ namespace Readarr.Api.V1.Config
         public bool UpdateCovers { get; set; }
         public bool EmbedMetadata { get; set; }
         public bool GuessEditionLanguage { get; set; }
+        public string LanguageAliases { get; set; }
     }
 
     public static class MetadataProviderConfigResourceMapper
@@ -24,7 +25,8 @@ namespace Readarr.Api.V1.Config
                 WriteBookTags = model.WriteBookTags,
                 UpdateCovers = model.UpdateCovers,
                 EmbedMetadata = model.EmbedMetadata,
-                GuessEditionLanguage = model.GuessEditionLanguage
+                GuessEditionLanguage = model.GuessEditionLanguage,
+                LanguageAliases = model.LanguageAliases
             };
         }
     }

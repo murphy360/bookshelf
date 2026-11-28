@@ -31,6 +31,9 @@ namespace NzbDrone.Core.Books.Calibre
             "swiss", "uk", "us"
         };
 
+        // The "Language Aliases" setting, applied on top of language_aliases.json
+        private static volatile IReadOnlyDictionary<string, string> _aliasOverrides = new Dictionary<string, string>();
+
         // generated from https://www.loc.gov/standards/iso639-2/ISO-639-2_utf-8.txt
         public static readonly Dictionary<string, string> BtoTmap = new ()
         {
@@ -72,6 +75,14 @@ namespace NzbDrone.Core.Books.Calibre
         // Labels that metadata sources use but the ISO tables do not list: retired codes such as
         // "iw", regional and informal names such as "american english" or "farsi"
         public static IReadOnlyDictionary<string, string> LanguageAliases => Aliases;
+
+        public static IReadOnlyDictionary<string, string> LanguageAliasOverrides => _aliasOverrides;
+
+        // Labels (lower case) to ISO 639-3 codes that take precedence over every other mapping
+        public static void SetLanguageAliasOverrides(IReadOnlyDictionary<string, string> overrides)
+        {
+            _aliasOverrides = overrides ?? new Dictionary<string, string>();
+        }
 
         private static Dictionary<string, string> InitializeDictionary(Assembly assembly, string resource)
         {
@@ -139,6 +150,11 @@ namespace NzbDrone.Core.Books.Calibre
                 .ToList();
         }
 
+        private static string LookupAlias(string label)
+        {
+            return _aliasOverrides.GetValueOrDefault(label) ?? Aliases.GetValueOrDefault(label);
+        }
+
         private static string FirstKnown(IEnumerable<string> parts)
         {
             foreach (var part in parts)
@@ -161,7 +177,7 @@ namespace NzbDrone.Core.Books.Calibre
                 return null;
             }
 
-            var code = Aliases.GetValueOrDefault(raw) ?? CanonicalizeSingleLanguage(raw);
+            var code = LookupAlias(raw) ?? CanonicalizeSingleLanguage(raw);
             if (code != null)
             {
                 return code;
@@ -176,7 +192,7 @@ namespace NzbDrone.Core.Books.Calibre
 
             if (name != raw)
             {
-                code = Aliases.GetValueOrDefault(name) ?? CanonicalizeSingleLanguage(name);
+                code = LookupAlias(name) ?? CanonicalizeSingleLanguage(name);
                 if (code != null)
                 {
                     return code;
@@ -196,7 +212,7 @@ namespace NzbDrone.Core.Books.Calibre
                 if (name.Length > adjective.Length + 1 && name.StartsWith(adjective + " ", StringComparison.Ordinal))
                 {
                     var language = name.Substring(adjective.Length + 1);
-                    code = Aliases.GetValueOrDefault(language) ?? CanonicalizeSingleLanguage(language);
+                    code = LookupAlias(language) ?? CanonicalizeSingleLanguage(language);
                     if (code != null)
                     {
                         return code;
@@ -228,7 +244,8 @@ namespace NzbDrone.Core.Books.Calibre
             }
 
             // A retired code with a region, "iw-il"
-            if (tag != raw && Aliases.TryGetValue(tag, out var alias))
+            var alias = tag != raw ? LookupAlias(tag) : null;
+            if (alias != null)
             {
                 return alias;
             }
