@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using FluentAssertions;
 using NUnit.Framework;
+using NzbDrone.Core.Books;
 using NzbDrone.Core.MediaFiles.BookImport.Identification;
+using NzbDrone.Core.Parser.Model;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles.BookImport.Identification
@@ -9,6 +11,66 @@ namespace NzbDrone.Core.Test.MediaFiles.BookImport.Identification
     [TestFixture]
     public class DistanceCalculatorFixture : TestBase
     {
+        private static List<LocalBook> GivenLocalBooks(string path, string asin)
+        {
+            return new List<LocalBook>
+            {
+                new LocalBook
+                {
+                    Path = path,
+                    FileTrackInfo = new ParsedTrackInfo
+                    {
+                        Authors = new List<string> { "George R. R. Martin" },
+                        BookTitle = "A Storm of Swords",
+                        Asin = asin
+                    }
+                }
+            };
+        }
+
+        private static Edition GivenEdition(string asin)
+        {
+            var book = new Book
+            {
+                AuthorMetadata = new AuthorMetadata { Name = "George R. R. Martin" },
+                SeriesLinks = new List<SeriesBookLink>()
+            };
+
+            return new Edition { Title = "A Storm of Swords", Asin = asin, Book = book };
+        }
+
+        [Test]
+        public void audiobook_asin_match_should_beat_mismatch()
+        {
+            var local = GivenLocalBooks("/audiobooks/A Storm of Swords.m4b", "B0036NQ9Z8");
+
+            var match = DistanceCalculator.BookDistance(local, GivenEdition("B0036NQ9Z8")).NormalizedDistance();
+            var mismatch = DistanceCalculator.BookDistance(local, GivenEdition("B00AAAAAAA")).NormalizedDistance();
+
+            match.Should().BeLessThan(mismatch);
+        }
+
+        [Test]
+        public void audiobook_asin_mismatch_should_be_weak_evidence()
+        {
+            var local = GivenLocalBooks("/audiobooks/A Storm of Swords.m4b", "B0036NQ9Z8");
+
+            var mismatch = DistanceCalculator.BookDistance(local, GivenEdition("B00AAAAAAA")).NormalizedDistance();
+            var noAsin = DistanceCalculator.BookDistance(local, GivenEdition(null)).NormalizedDistance();
+
+            mismatch.Should().BeApproximately(noAsin, 0.001);
+        }
+
+        [Test]
+        public void ebook_asin_mismatch_should_still_count()
+        {
+            var local = GivenLocalBooks("/books/A Storm of Swords.epub", "B0036NQ9Z8");
+
+            var mismatch = DistanceCalculator.BookDistance(local, GivenEdition("B00AAAAAAA")).NormalizedDistance();
+
+            mismatch.Should().BeGreaterThan(0.3);
+        }
+
         [Test]
         public void should_reverse_single_reversed_author()
         {
