@@ -6,10 +6,13 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Books;
 using NzbDrone.Core.Books.Commands;
 using NzbDrone.Core.Books.Events;
+using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.History;
 using NzbDrone.Core.ImportLists.Exclusions;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.Commands;
+using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Profiles.Metadata;
 using NzbDrone.Core.RootFolders;
@@ -132,6 +135,53 @@ namespace NzbDrone.Core.Test.MusicTests
 
             VerifyEventNotPublished<AuthorUpdatedEvent>();
             VerifyEventPublished<AuthorRefreshCompleteEvent>();
+        }
+
+        private void GivenRescanAfterRefresh(RescanAfterRefreshType type)
+        {
+            Mocker.GetMock<IConfigService>()
+                .Setup(x => x.RescanAfterRefresh)
+                .Returns(type);
+        }
+
+        private void RefreshNewAuthor()
+        {
+            var newAuthorInfo = _author.JsonClone();
+            newAuthorInfo.Metadata = _author.Metadata.Value.JsonClone();
+            newAuthorInfo.Books = _remoteBooks;
+
+            GivenNewAuthorInfo(newAuthorInfo);
+            GivenBooksForRefresh(_books);
+            AllowAuthorUpdate();
+
+            Subject.Execute(new RefreshAuthorCommand(_author.Id, true));
+        }
+
+        private void VerifyRescan(Times times)
+        {
+            Mocker.GetMock<IManageCommandQueue>()
+                .Verify(x => x.Push(It.IsAny<RescanFoldersCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), times);
+        }
+
+        [Test]
+        public void should_not_rescan_new_author_when_rescan_after_refresh_is_never()
+        {
+            GivenRescanAfterRefresh(RescanAfterRefreshType.Never);
+
+            RefreshNewAuthor();
+
+            VerifyRescan(Times.Never());
+        }
+
+        [TestCase(RescanAfterRefreshType.Always)]
+        [TestCase(RescanAfterRefreshType.AfterManual)]
+        public void should_rescan_new_author_unless_rescan_after_refresh_is_never(RescanAfterRefreshType type)
+        {
+            GivenRescanAfterRefresh(type);
+
+            RefreshNewAuthor();
+
+            VerifyRescan(Times.Once());
         }
 
         [Test]

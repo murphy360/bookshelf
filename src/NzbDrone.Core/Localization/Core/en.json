@@ -845,7 +845,7 @@
   "RequiredHelpText": "This {0} condition must match for the custom format to apply.  Otherwise a single {0} match is sufficient.",
   "RequiredPlaceHolder": "Add new restriction",
   "RescanAfterRefreshHelpText": "Rescan the author folder after refreshing the author",
-  "RescanAfterRefreshHelpTextWarning": "Readarr will not automatically detect changes to files when not set to 'Always",
+  "RescanAfterRefreshHelpTextWarning": "Readarr will not automatically detect changes to files when not set to 'Always'. With 'Never', adding an author does not scan the root folders either",
   "RescanAuthorFolderAfterRefresh": "Rescan author folder after Refresh",
   "Reset": "Reset",
   "ResetAPIKey": "Reset API Key",

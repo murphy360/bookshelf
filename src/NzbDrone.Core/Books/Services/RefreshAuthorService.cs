@@ -307,15 +307,17 @@ namespace NzbDrone.Core.Books
             var rescanAfterRefresh = _configService.RescanAfterRefresh;
             var shouldRescan = true;
 
-            if (isNew)
-            {
-                _logger.Trace("Forcing rescan. Reason: New author added");
-                shouldRescan = true;
-            }
-            else if (rescanAfterRefresh == RescanAfterRefreshType.Never)
+            // "Never" also covers a new author. The rescan below covers every root folder, so with a large
+            // library of unmatched files each author added would search the metadata source for all of them.
+            if (rescanAfterRefresh == RescanAfterRefreshType.Never)
             {
                 _logger.Trace("Skipping rescan. Reason: never rescan after refresh");
                 shouldRescan = false;
+            }
+            else if (isNew)
+            {
+                _logger.Trace("Forcing rescan. Reason: New author added");
+                shouldRescan = true;
             }
             else if (rescanAfterRefresh == RescanAfterRefreshType.AfterManual && trigger != CommandTrigger.Manual)
             {

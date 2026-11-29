@@ -66,6 +66,13 @@ Listed here as they land, newest last. Where each one stands upstream is in
   to that search when the ASIN finds nothing. For audio files an ASIN that
   differs from the edition's counts as weak evidence only. Intended for
   upstream.
+- **"Never" rescan after refresh covers new authors**: with Settings, Media
+  Management, Rescan Author Folder after Refresh set to Never, adding an
+  author no longer rescans every root folder. Upstream forces that rescan for
+  each new author, and in a library of one folder per book it searches the
+  metadata source again for every unmatched file. Downloads still import as
+  before. "Always" and "After Manual Refresh" are unchanged. Intended for
+  upstream.
 
 ## Language aliases
 

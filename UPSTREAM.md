@@ -20,6 +20,7 @@ Fork of [pennydreadful/bookshelf](https://github.com/pennydreadful/bookshelf). P
 | C. Unrecognised edition languages health check | (#6) | none | none | `offer/unrecognised-language-health-check` | queued | released upstream |
 | D. Language aliases setting | (#7) | none | none | `offer/language-alias-setting` | queued | released upstream |
 | E. Audiobook ASIN from tags and folder names | `feat/audiobook-asin` | none | none | `offer/audiobook-asin` | queued | released upstream |
+| F. "Never" rescan after refresh also for new authors | `fix/never-rescan-new-author` | none | none | none | local | released upstream |
 | Guess edition language (off by default) | `feat/guess-edition-language` (#3) | none | none | none | local | upstream has an equivalent |
 
 Offer order: B, C, D and E each wait for a maintainer response on the open PR (one open PR at a time). Draft texts: `~/Software/bookshelf-upstream-pr-*.md` on dontpanic.
@@ -36,3 +37,4 @@ Never offered upstream.
 - 2026-11-28: forked; A, B, C, D and the guess feature merged into `develop`; fork image deployed as bookshelf-audio on dontpanic.
 - 2026-11-28: A offered as pennydreadful/bookshelf#203 (owner said yes).
 - 2026-11-29: E (audiobook ASIN) merged into `develop`; offer branch and draft text ready, queued behind #203.
+- 2026-11-29: F (no rescan of every root folder on author add when set to Never) merged into `develop` for murphy360/tome#164; not offered yet.
