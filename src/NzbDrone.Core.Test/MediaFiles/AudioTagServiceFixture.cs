@@ -27,7 +27,7 @@ namespace NzbDrone.Core.Test.MediaFiles.AudioTagServiceFixture
         {
             private static readonly string[] MediaFiles = new[] { "nin.mp2", "nin.mp3", "nin.flac", "nin.m4a", "nin.wma", "nin.ape", "nin.opus" };
 
-            private static readonly string[] SkipProperties = new[] { "IsValid", "Duration", "Quality", "MediaInfo", "ImageFile", "BookAuthors" };
+            private static readonly string[] SkipProperties = new[] { "IsValid", "Duration", "Quality", "MediaInfo", "ImageFile", "BookAuthors", "Asin" };
             private static readonly Dictionary<string, string[]> SkipPropertiesByFile = new Dictionary<string, string[]>
             {
                 { "nin.mp2", new[] { "OriginalReleaseDate" } }
@@ -290,6 +290,93 @@ namespace NzbDrone.Core.Test.MediaFiles.AudioTagServiceFixture
 
             onDisk.Date.HasValue.Should().BeFalse();
             onDisk.OriginalReleaseDate.HasValue.Should().BeFalse();
+        }
+
+        private void GivenAppleDashBox(string mean, string name, string value)
+        {
+            using (var file = TagLib.File.Create(_copiedFile))
+            {
+                var appletag = (TagLib.Mpeg4.AppleTag)file.GetTag(TagLib.TagTypes.Apple, true);
+                appletag.SetDashBox(mean, name, value);
+                file.Save();
+            }
+        }
+
+        [TestCase("com.pilabor.tone", "AUDIBLE_ASIN")]
+        [TestCase("com.apple.iTunes", "ASIN")]
+        [TestCase("com.apple.iTunes", "AUDIBLE_ASIN")]
+        public void should_read_asin_from_mp4_freeform_tag(string mean, string name)
+        {
+            GivenFileCopy("nin.m4a");
+            GivenAppleDashBox(mean, name, "B0036NQ9Z8");
+
+            Subject.ReadAudioTag(_copiedFile).Asin.Should().Be("B0036NQ9Z8");
+            Subject.ReadTags(_copiedFile).Asin.Should().Be("B0036NQ9Z8");
+        }
+
+        [Test]
+        public void should_prefer_audible_asin_over_asin()
+        {
+            GivenFileCopy("nin.m4a");
+            GivenAppleDashBox("com.apple.iTunes", "ASIN", "B00AAAAAAA");
+            GivenAppleDashBox("com.pilabor.tone", "AUDIBLE_ASIN", "B0036NQ9Z8");
+
+            Subject.ReadAudioTag(_copiedFile).Asin.Should().Be("B0036NQ9Z8");
+        }
+
+        [TestCase("ASIN")]
+        [TestCase("AUDIBLE_ASIN")]
+        [TestCase("asin")]
+        public void should_read_asin_from_id3_user_text(string description)
+        {
+            GivenFileCopy("nin.mp3");
+
+            using (var file = TagLib.File.Create(_copiedFile))
+            {
+                var id3tag = (TagLib.Id3v2.Tag)file.GetTag(TagLib.TagTypes.Id3v2, true);
+                var frame = TagLib.Id3v2.UserTextInformationFrame.Get(id3tag, description, true);
+                frame.Text = new[] { "b0036nq9z8" };
+                file.Save();
+            }
+
+            Subject.ReadAudioTag(_copiedFile).Asin.Should().Be("B0036NQ9Z8");
+        }
+
+        [TestCase("nin.flac")]
+        [TestCase("nin.opus")]
+        public void should_read_asin_from_xiph_comment(string filename)
+        {
+            GivenFileCopy(filename);
+
+            using (var file = TagLib.File.Create(_copiedFile))
+            {
+                var xiph = (TagLib.Ogg.XiphComment)file.GetTag(TagLib.TagTypes.Xiph, true);
+                xiph.SetField("ASIN", "B0036NQ9Z8");
+                file.Save();
+            }
+
+            Subject.ReadAudioTag(_copiedFile).Asin.Should().Be("B0036NQ9Z8");
+        }
+
+        [TestCase("not an asin")]
+        [TestCase("9780553381702")]
+        [TestCase("B0036NQ9Z")]
+        public void should_ignore_invalid_asin_tag(string value)
+        {
+            GivenFileCopy("nin.m4a");
+            GivenAppleDashBox("com.pilabor.tone", "AUDIBLE_ASIN", value);
+
+            Subject.ReadAudioTag(_copiedFile).Asin.Should().BeNull();
+        }
+
+        [TestCase("nin.m4a")]
+        [TestCase("nin.mp3")]
+        [TestCase("nin.flac")]
+        public void should_not_read_asin_when_untagged(string filename)
+        {
+            GivenFileCopy(filename);
+
+            Subject.ReadAudioTag(_copiedFile).Asin.Should().BeNull();
         }
 
         [Test]

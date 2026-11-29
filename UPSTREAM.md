@@ -7,7 +7,7 @@ Fork of [pennydreadful/bookshelf](https://github.com/pennydreadful/bookshelf). P
 - **Tracking issue:** murphy360/tome#149
 - **Upstream rules:** no CONTRIBUTING file. CLA: `CLA.md` (Readarr individual CLA, inherited); no CLA bot seen on PRs. AI policy: none found. PR template: none.
 - **Upstream activity (checked 2026-11-28):** last commit 2026-09-11; last merges 2026-09-10; 9 other PRs open with no response (oldest 2026-09-21). Expect a long wait. Do not nudge.
-- **Test command (Docker, from the repo root):** `docker run --rm -v $PWD:/src -w /src mcr.microsoft.com/dotnet/sdk:6.0 dotnet test src/NzbDrone.Core.Test/Readarr.Core.Test.csproj -p:RuntimeIdentifier= --filter <fixtures>` (language fixtures: `CanonicalizeLanguageFixture`, `MetadataProfileServiceFixture`). Then give files back to uid 1000.
+- **Test command (Docker, from the repo root):** `docker run --rm -v $PWD:/src -w /src mcr.microsoft.com/dotnet/sdk:6.0 dotnet test src/NzbDrone.Core.Test/Readarr.Core.Test.csproj -p:RuntimeIdentifier= --filter <fixtures>` (language fixtures: `CanonicalizeLanguageFixture`, `MetadataProfileServiceFixture`; ASIN fixtures: `AsinParserFixture`, `AggregateAsinFromPathFixture`, `AudioTagServiceFixture`, `CandidateServiceFixture`, `DistanceCalculatorFixture`). Then give files back to uid 1000.
 - **Released means:** no GitHub releases upstream. A fix is released once upstream's `ghcr.io/pennydreadful/bookshelf:softcover` image is built from a `develop` commit that contains the merge.
 - **Rollback:** `ghcr.io/pennydreadful/bookshelf:softcover` plus a config folder backup (dontpanic keeps one per change).
 
@@ -19,9 +19,10 @@ Fork of [pennydreadful/bookshelf](https://github.com/pennydreadful/bookshelf). P
 | B. `languages` on books in the API | (#2) | none | none | `offer/book-languages` | queued | released upstream |
 | C. Unrecognised edition languages health check | (#6) | none | none | `offer/unrecognised-language-health-check` | queued | released upstream |
 | D. Language aliases setting | (#7) | none | none | `offer/language-alias-setting` | queued | released upstream |
+| E. Audiobook ASIN from tags and folder names | `feat/audiobook-asin` | none | none | `offer/audiobook-asin` | queued | released upstream |
 | Guess edition language (off by default) | `feat/guess-edition-language` (#3) | none | none | none | local | upstream has an equivalent |
 
-Offer order: B, C and D each wait for a maintainer response on the open PR (one open PR at a time). Draft texts: `~/Software/bookshelf-upstream-pr-*.md` on dontpanic.
+Offer order: B, C, D and E each wait for a maintainer response on the open PR (one open PR at a time). Draft texts: `~/Software/bookshelf-upstream-pr-*.md` on dontpanic.
 
 ## Fork-only commits
 
@@ -34,3 +35,4 @@ Never offered upstream.
 
 - 2026-11-28: forked; A, B, C, D and the guess feature merged into `develop`; fork image deployed as bookshelf-audio on dontpanic.
 - 2026-11-28: A offered as pennydreadful/bookshelf#203 (owner said yes).
+- 2026-11-29: E (audiobook ASIN) merged into `develop`; offer branch and draft text ready, queued behind #203.

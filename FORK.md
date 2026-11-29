@@ -58,6 +58,14 @@ Listed here as they land, newest last. Where each one stands upstream is in
   `language_aliases.json`, stored in the Config table and returned as
   `languageAliases` by `/api/v1/config/metadataprovider`. Intended for
   upstream.
+- **Audiobook ASIN**: audio files give identification an ASIN, from tags (MP4
+  freeform `AUDIBLE_ASIN` or `ASIN`, ID3 `TXXX`, Xiph, APE) or else from a
+  bracketed ASIN in the file or folder name (`Title [B0036NQ9Z8]`, Libation's
+  naming). Identification then searches by ASIN first, which costs a few
+  metadata requests instead of a full author and title search, and falls back
+  to that search when the ASIN finds nothing. For audio files an ASIN that
+  differs from the edition's counts as weak evidence only. Intended for
+  upstream.
 
 ## Language aliases
 
