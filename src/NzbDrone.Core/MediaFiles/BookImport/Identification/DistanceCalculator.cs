@@ -86,10 +86,22 @@ namespace NzbDrone.Core.MediaFiles.BookImport.Identification
                 Logger.Trace("isbn: '{0}' vs '{1}'; {2}", isbn, edition.Isbn13, dist.NormalizedDistance());
             }
 
+            var isAudio = MediaFileExtensions.AudioExtensions.Contains(localTracks.First().Path.GetPathExtension());
+
             var asin = localTracks.MostCommon(x => x.FileTrackInfo.Asin);
             if (asin.IsNotNullOrWhiteSpace() && edition.Asin.IsNotNullOrWhiteSpace())
             {
-                dist.AddBool("asin", asin != edition.Asin);
+                if (isAudio && asin != edition.Asin)
+                {
+                    // An audiobook's ASIN (Audible) rarely equals the ASIN the metadata lists for
+                    // the same book (Kindle, another region), so a mismatch is weak evidence.
+                    dist.AddBool("asin_missing", true);
+                }
+                else
+                {
+                    dist.AddBool("asin", asin != edition.Asin);
+                }
+
                 Logger.Trace("asin: '{0}' vs '{1}'; {2}", asin, edition.Asin, dist.NormalizedDistance());
             }
             else if (asin.IsNullOrWhiteSpace() != edition.Asin.IsNullOrWhiteSpace())
@@ -137,8 +149,6 @@ namespace NzbDrone.Core.MediaFiles.BookImport.Identification
             }
 
             // try to tilt it towards the correct "type" of release
-            var isAudio = MediaFileExtensions.AudioExtensions.Contains(localTracks.First().Path.GetPathExtension());
-
             if (edition.Format.IsNotNullOrWhiteSpace())
             {
                 if (!isAudio)
