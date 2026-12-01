@@ -14,6 +14,8 @@ namespace NzbDrone.Core.Http
 
     public class CachedHttpResponseService : ICachedHttpResponseService
     {
+        private static readonly object StoreLock = new object();
+
         private readonly ICachedHttpResponseRepository _repo;
         private readonly IHttpClient _httpClient;
         private readonly Logger _logger;
@@ -41,22 +43,24 @@ namespace NzbDrone.Core.Http
 
             if (!result.HasHttpError)
             {
-                if (cached == null)
+                var now = DateTime.UtcNow;
+
+                // Another request for the same url may have stored a response while this one
+                // waited on the server, so look again before storing, one request at a time.
+                lock (StoreLock)
                 {
-                    cached = new CachedHttpResponse
+                    cached = _repo.FindByUrl(request.Url.ToString()) ?? new CachedHttpResponse
                     {
                         Url = request.Url.ToString(),
                     };
+
+                    cached.LastRefresh = now;
+                    cached.Expiry = now.Add(ttl);
+                    cached.Value = result.Content;
+                    cached.StatusCode = (int)result.StatusCode;
+
+                    _repo.Upsert(cached);
                 }
-
-                var now = DateTime.UtcNow;
-
-                cached.LastRefresh = now;
-                cached.Expiry = now.Add(ttl);
-                cached.Value = result.Content;
-                cached.StatusCode = (int)result.StatusCode;
-
-                _repo.Upsert(cached);
             }
 
             return result;
