@@ -73,6 +73,13 @@ Listed here as they land, newest last. Where each one stands upstream is in
   metadata source again for every unmatched file. Downloads still import as
   before. "Always" and "After Manual Refresh" are unchanged. Intended for
   upstream.
+- **Duplicate cached metadata responses** no longer fail every lookup of
+  that URL. Two requests for the same URL that finish together could each
+  store a row in the `HttpResponse` table (cache.db); every later search or
+  author add that touched it then failed with "Sequence contains more than
+  one element". The lookup keeps the newest row, removes the others and logs
+  a warning, and a fresh response is stored under a lock after looking the
+  row up again. No migration. Intended for upstream (#73).
 - **A book with no monitored edition no longer aborts a library scan**
   (upstream PR #186 by 4o66, carried): the import logs it and skips that
   book's imported event; the files still import. Not ours; dropped when
