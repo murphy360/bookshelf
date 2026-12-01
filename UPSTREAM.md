@@ -23,6 +23,7 @@ Fork of [pennydreadful/bookshelf](https://github.com/pennydreadful/bookshelf). P
 | F. "Never" rescan after refresh also for new authors | `fix/never-rescan-new-author` | none | none | none | local | released upstream |
 | Guess edition language (off by default) | `feat/guess-edition-language` (#3) | none | none | none | local | upstream has an equivalent |
 | G. Duplicate cached metadata responses no longer fail every lookup of that URL | `fix/tolerate-duplicate-http-cache` | #73 (closed) | none | `offer/tolerate-duplicate-metadata` | queued | released upstream |
+| H. Import into the grabbed book; upgrade replaces old files once | `fix/import-grabbed-book-and-upgrade-once` | none | none | none | local | released upstream |
 | Import: a book with no monitored edition no longer aborts the library scan (by 4o66) | `carry/upstream-186` (#14) | none | #186 (not ours) | none | carried | upstream merges #186 |
 
 Offer order: B, C, D, E and G each wait for a maintainer response on the open PR (one open PR at a time). Draft texts: `~/Software/bookshelf-upstream-pr-*.md` on dontpanic.
