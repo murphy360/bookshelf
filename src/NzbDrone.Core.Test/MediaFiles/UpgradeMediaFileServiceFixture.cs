@@ -123,6 +123,32 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
+        public void should_delete_old_files_once_when_several_parts_share_the_book()
+        {
+            var oldFiles = new List<BookFile>
+            {
+                new BookFile { Id = 1, Path = Path.Combine(_rootPath, "Book", "Author - Book (01).mp3") },
+                new BookFile { Id = 2, Path = Path.Combine(_rootPath, "Book", "Author - Book (02).mp3") }
+            };
+
+            _localTrack.Book = Builder<Book>.CreateNew()
+                .With(e => e.BookFiles = new LazyLoaded<List<BookFile>>(oldFiles))
+                .Build();
+
+            var secondPart = new LocalBook
+            {
+                Author = _localTrack.Author,
+                Book = _localTrack.Book
+            };
+
+            Subject.UpgradeBookFile(Builder<BookFile>.CreateNew().Build(), _localTrack).OldFiles.Should().HaveCount(2);
+            Subject.UpgradeBookFile(Builder<BookFile>.CreateNew().Build(), secondPart).OldFiles.Should().BeEmpty();
+
+            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteFile(It.IsAny<string>(), It.IsAny<string>()), Times.Exactly(2));
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(It.IsAny<BookFile>(), DeleteMediaFileReason.Upgrade), Times.Exactly(2));
+        }
+
+        [Test]
         [Ignore("Pending readarr fix")]
         public void should_import_if_existing_file_doesnt_exist_in_db()
         {
