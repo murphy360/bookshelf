@@ -84,6 +84,14 @@ Listed here as they land, newest last. Where each one stands upstream is in
   (upstream PR #186 by 4o66, carried): the import logs it and skips that
   book's imported event; the files still import. Not ours; dropped when
   upstream merges it.
+- **Downloads import into the book they were grabbed for, and an upgrade
+  replaces old files once**: a tracked download grabbed for exactly one book
+  of the author is identified against that book only, so a series volume
+  whose edition shares a title with another book (Hardcover's "The Dark
+  Tower") is no longer filed under the wrong one. An upgrade forgets the
+  files it replaced, so the later parts of a multi-file import no longer
+  delete them again (they deleted the parts just imported under the same
+  names). No migration. Intended for upstream.
 
 ## Language aliases
 

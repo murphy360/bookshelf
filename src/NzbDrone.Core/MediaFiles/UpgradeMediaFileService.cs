@@ -61,7 +61,7 @@ namespace NzbDrone.Core.MediaFiles
                 throw new RootFolderNotFoundException($"Root folder '{rootFolderPath}' was not found.");
             }
 
-            foreach (var file in existingFiles)
+            foreach (var file in existingFiles.ToList())
             {
                 var bookFilePath = file.Path;
                 var subfolder = rootFolderPath.GetRelativePath(_diskProvider.GetParentFolder(bookFilePath));
@@ -88,6 +88,11 @@ namespace NzbDrone.Core.MediaFiles
                 moveFileResult.OldFiles.Add(file);
                 _mediaFileService.Delete(file, DeleteMediaFileReason.Upgrade);
             }
+
+            // Every part of a multi-file import shares this book and its loaded file list. Forget the files just
+            // replaced, or each later part deletes the same paths again, and those paths may by then hold the
+            // parts already imported under the same names: only the last part would be left on disk.
+            existingFiles.Clear();
 
             if (!isCalibre)
             {

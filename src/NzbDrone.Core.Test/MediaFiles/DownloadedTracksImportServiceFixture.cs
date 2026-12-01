@@ -11,6 +11,7 @@ using NzbDrone.Common.Disk;
 using NzbDrone.Core.Books;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Download.TrackedDownloads;
+using NzbDrone.Core.History;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.BookImport;
 using NzbDrone.Core.Parser;
@@ -333,6 +334,74 @@ namespace NzbDrone.Core.Test.MediaFiles
             Subject.ProcessPath(_droneFactory, ImportMode.Copy, _trackedDownload.RemoteBook.Author, _trackedDownload.DownloadItem);
 
             DiskProvider.FolderExists(_subFolders[0]).Should().BeTrue();
+        }
+
+        private void GivenGrabbedBooks(params int[] bookIds)
+        {
+            Mocker.GetMock<IHistoryService>()
+                  .Setup(s => s.FindByDownloadId("sab1"))
+                  .Returns(bookIds.Select(id => new EntityHistory { BookId = id, EventType = EntityHistoryEventType.Grabbed }).ToList());
+        }
+
+        private Book GivenBook(int id, int authorMetadataId)
+        {
+            var book = new Book { Id = id, AuthorMetadataId = authorMetadataId, Title = "Book " + id };
+
+            Mocker.GetMock<IBookService>()
+                  .Setup(s => s.GetBook(id))
+                  .Returns(book);
+
+            return book;
+        }
+
+        private void VerifyBookOverride(Book book)
+        {
+            Mocker.GetMock<IMakeImportDecision>()
+                  .Verify(c => c.GetImportDecisions(It.IsAny<List<IFileInfo>>(),
+                                                    It.Is<IdentificationOverrides>(o => o.Book == book),
+                                                    It.IsAny<ImportDecisionMakerInfo>(),
+                                                    It.IsAny<ImportDecisionMakerConfig>()),
+                          Times.Once());
+        }
+
+        [Test]
+        public void should_identify_a_tracked_download_against_the_book_it_was_grabbed_for()
+        {
+            GivenSuccessfulImport();
+            _trackedDownload.RemoteBook.Author.AuthorMetadataId = 7;
+            var book = GivenBook(58, 7);
+            GivenGrabbedBooks(58, 58);
+
+            Subject.ProcessPath(_droneFactory, ImportMode.Auto, _trackedDownload.RemoteBook.Author, _trackedDownload.DownloadItem);
+
+            VerifyBookOverride(book);
+        }
+
+        [Test]
+        public void should_not_force_a_book_when_the_download_was_grabbed_for_several()
+        {
+            GivenSuccessfulImport();
+            _trackedDownload.RemoteBook.Author.AuthorMetadataId = 7;
+            GivenBook(58, 7);
+            GivenBook(72, 7);
+            GivenGrabbedBooks(58, 72);
+
+            Subject.ProcessPath(_droneFactory, ImportMode.Auto, _trackedDownload.RemoteBook.Author, _trackedDownload.DownloadItem);
+
+            VerifyBookOverride(null);
+        }
+
+        [Test]
+        public void should_not_force_a_grabbed_book_of_another_author()
+        {
+            GivenSuccessfulImport();
+            _trackedDownload.RemoteBook.Author.AuthorMetadataId = 7;
+            GivenBook(58, 8);
+            GivenGrabbedBooks(58);
+
+            Subject.ProcessPath(_droneFactory, ImportMode.Auto, _trackedDownload.RemoteBook.Author, _trackedDownload.DownloadItem);
+
+            VerifyBookOverride(null);
         }
 
         private void VerifyNoImport()

@@ -6,9 +6,11 @@ using System.Linq;
 using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.EnvironmentInfo;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Books;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Download;
+using NzbDrone.Core.History;
 using NzbDrone.Core.MediaFiles.BookImport;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
@@ -34,6 +36,8 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IImportApprovedBooks _importApprovedTracks;
         private readonly IEventAggregator _eventAggregator;
         private readonly IRuntimeInfo _runtimeInfo;
+        private readonly IHistoryService _historyService;
+        private readonly IBookService _bookService;
         private readonly Logger _logger;
 
         public DownloadedBooksImportService(IDiskProvider diskProvider,
@@ -44,6 +48,8 @@ namespace NzbDrone.Core.MediaFiles
                                              IImportApprovedBooks importApprovedTracks,
                                              IEventAggregator eventAggregator,
                                              IRuntimeInfo runtimeInfo,
+                                             IHistoryService historyService,
+                                             IBookService bookService,
                                              Logger logger)
         {
             _diskProvider = diskProvider;
@@ -54,6 +60,8 @@ namespace NzbDrone.Core.MediaFiles
             _importApprovedTracks = importApprovedTracks;
             _eventAggregator = eventAggregator;
             _runtimeInfo = runtimeInfo;
+            _historyService = historyService;
+            _bookService = bookService;
             _logger = logger;
         }
 
@@ -209,7 +217,8 @@ namespace NzbDrone.Core.MediaFiles
 
             var idOverrides = new IdentificationOverrides
             {
-                Author = author
+                Author = author,
+                Book = GetGrabbedBook(author, downloadClientItem)
             };
             var idInfo = new ImportDecisionMakerInfo
             {
@@ -250,6 +259,51 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             return importResults;
+        }
+
+        // A download grabbed for one book is identified against that book only. Matching by tags alone can
+        // pick another book of the author whose edition has the same title (a series volume called after the
+        // series), import the files there and leave the grabbed book missing, so it is grabbed again.
+        private Book GetGrabbedBook(Author author, DownloadClientItem downloadClientItem)
+        {
+            if (author == null || downloadClientItem?.DownloadId.IsNotNullOrWhiteSpace() != true)
+            {
+                return null;
+            }
+
+            var history = _historyService.FindByDownloadId(downloadClientItem.DownloadId) ?? new List<EntityHistory>();
+
+            var bookIds = history
+                .Where(h => h.EventType == EntityHistoryEventType.Grabbed && h.BookId > 0)
+                .Select(h => h.BookId)
+                .Distinct()
+                .ToList();
+
+            if (bookIds.Count != 1)
+            {
+                return null;
+            }
+
+            Book book;
+
+            try
+            {
+                book = _bookService.GetBook(bookIds[0]);
+            }
+            catch (Exception ex)
+            {
+                _logger.Debug(ex, "Grabbed book {0} not found", bookIds[0]);
+                return null;
+            }
+
+            if (book == null || book.AuthorMetadataId != author.AuthorMetadataId)
+            {
+                return null;
+            }
+
+            _logger.Debug("Download {0} was grabbed for {1}, identifying against that book only", downloadClientItem.DownloadId, book);
+
+            return book;
         }
 
         private List<ImportResult> ProcessFile(IFileInfo fileInfo, ImportMode importMode, DownloadClientItem downloadClientItem)
@@ -294,7 +348,8 @@ namespace NzbDrone.Core.MediaFiles
 
             var idOverrides = new IdentificationOverrides
             {
-                Author = author
+                Author = author,
+                Book = GetGrabbedBook(author, downloadClientItem)
             };
             var idInfo = new ImportDecisionMakerInfo
             {
