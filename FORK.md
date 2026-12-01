@@ -73,6 +73,10 @@ Listed here as they land, newest last. Where each one stands upstream is in
   metadata source again for every unmatched file. Downloads still import as
   before. "Always" and "After Manual Refresh" are unchanged. Intended for
   upstream.
+- **A book with no monitored edition no longer aborts a library scan**
+  (upstream PR #186 by 4o66, carried): the import logs it and skips that
+  book's imported event; the files still import. Not ours; dropped when
+  upstream merges it.
 
 ## Language aliases
 

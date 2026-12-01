@@ -22,6 +22,7 @@ Fork of [pennydreadful/bookshelf](https://github.com/pennydreadful/bookshelf). P
 | E. Audiobook ASIN from tags and folder names | `feat/audiobook-asin` | none | none | `offer/audiobook-asin` | queued | released upstream |
 | F. "Never" rescan after refresh also for new authors | `fix/never-rescan-new-author` | none | none | none | local | released upstream |
 | Guess edition language (off by default) | `feat/guess-edition-language` (#3) | none | none | none | local | upstream has an equivalent |
+| Import: a book with no monitored edition no longer aborts the library scan (by 4o66) | `carry/upstream-186` | none | #186 (not ours) | none | carried | upstream merges #186 |
 
 Offer order: B, C, D and E each wait for a maintainer response on the open PR (one open PR at a time). Draft texts: `~/Software/bookshelf-upstream-pr-*.md` on dontpanic.
 
@@ -38,3 +39,4 @@ Never offered upstream.
 - 2026-11-28: A offered as pennydreadful/bookshelf#203 (owner said yes).
 - 2026-11-29: E (audiobook ASIN) merged into `develop`; offer branch and draft text ready, queued behind #203.
 - 2026-11-29: F (no rescan of every root folder on author add when set to Never) merged into `develop` for murphy360/tome#164; not offered yet.
+- 2026-11-30: carried upstream #186 by 4o66 (`carry/upstream-186`, rebased to keep the author). The Hardcover rebuild's library scans died on it 9 times, 7 still in its logs ("Sequence contains no matching element" in `ImportApprovedBooks`). murphy360/tome#226.
