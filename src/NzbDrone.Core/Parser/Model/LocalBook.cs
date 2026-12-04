@@ -30,6 +30,9 @@ namespace NzbDrone.Core.Parser.Model
         public string ReleaseGroup { get; set; }
         public string SceneName { get; set; }
 
+        // Set by a manual import, whose choice of book a later library rescan keeps
+        public bool ManualImport { get; set; }
+
         // Carries the "searched remotely but not identified" marker out of identification so it can
         // be persisted on the BookFile. Null unless a successful remote search failed to match.
         public DateTime? LastRemoteSearchTime { get; set; }

@@ -847,6 +847,8 @@
   "RescanAfterRefreshHelpText": "Rescan the author folder after refreshing the author",
   "RescanAfterRefreshHelpTextWarning": "Readarr will not automatically detect changes to files when not set to 'Always'. With 'Never', adding an author does not scan the root folders either",
   "RescanAuthorFolderAfterRefresh": "Rescan author folder after Refresh",
+  "RescanLinkConflictsHealthCheckMessage": "A library rescan kept files on the book they were imported to, although their tags name another book: {0}. Nothing was moved. If the tags are right, move the file with Manual Import",
+  "RescanLinkConflictsMore": "and {0} more",
   "Reset": "Reset",
   "ResetAPIKey": "Reset API Key",
   "ResetAPIKeyMessageText": "Are you sure you want to reset your API Key?",

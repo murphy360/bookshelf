@@ -24,6 +24,7 @@ Fork of [pennydreadful/bookshelf](https://github.com/pennydreadful/bookshelf). P
 | Guess edition language (off by default) | `feat/guess-edition-language` (#3) | none | none | none | local | upstream has an equivalent |
 | G. Duplicate cached metadata responses no longer fail every lookup of that URL | `fix/tolerate-duplicate-http-cache` | #73 (closed) | none | `offer/tolerate-duplicate-metadata` | queued | released upstream |
 | H. Import into the grabbed book; upgrade replaces old files once | `fix/import-grabbed-book-and-upgrade-once` | none | none | none | local | released upstream |
+| I. A library rescan keeps a file on the book an import linked it to | `fix/rescan-keeps-imported-link` | none | none | none | local | released upstream |
 | Import: a book with no monitored edition no longer aborts the library scan (by 4o66) | `carry/upstream-186` (#14) | none | #186 (not ours) | none | carried | upstream merges #186 |
 
 Offer order: B, C, D, E and G each wait for a maintainer response on the open PR (one open PR at a time). Draft texts: `~/Software/bookshelf-upstream-pr-*.md` on dontpanic.
@@ -43,3 +44,4 @@ Never offered upstream.
 - 2026-11-29: F (no rescan of every root folder on author add when set to Never) merged into `develop` for murphy360/tome#164; not offered yet.
 - 2026-11-30: carried upstream #186 by 4o66 (`carry/upstream-186`, rebased to keep the author). The Hardcover rebuild's library scans died on it 9 times, 7 still in its logs ("Sequence contains no matching element" in `ImportApprovedBooks`). murphy360/tome#226.
 - 2026-11-30: G (tolerate duplicate HttpResponse cache rows) for murphy360/tome#226. Two requests for the same metadata URL that finished together each stored a row in cache.db, and `FindByUrl`'s `SingleOrDefault` then failed every search touching it (3 URLs on bookshelf-audio). Upstream #73 is the same crash; the maintainer put it down to the metadata server, but the duplicates are Bookshelf's own cache rows. Offer branch `offer/tolerate-duplicate-metadata` (one commit on upstream `develop`, authored by the owner), draft `~/Software/bookshelf-upstream-pr-F-duplicate-metadata.md`, not posted.
+- 2026-12-03: I (rescan keeps an imported link) for murphy360/tome#292. A rescan after Tome's tag filler touched Children of Dune moved its file record from book 669 to an Italian Dune Messiah edition (671); the manual import preview picked 671 even with the tags undone. Local only; offering it upstream is the owner's call.

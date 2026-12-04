@@ -92,6 +92,17 @@ Listed here as they land, newest last. Where each one stands upstream is in
   files it replaced, so the later parts of a multi-file import no longer
   delete them again (they deleted the parts just imported under the same
   names). No migration. Intended for upstream.
+- **A library rescan keeps a file on the book an import linked it to**: when
+  a rescan matches a file to another book than the one it is linked to, and
+  the link was made by an import of a grabbed download (history with a
+  download id) or by a manual import, the link is kept and nothing moves
+  (an info log line). If the file's tags clearly name the other book (an
+  ISBN or ASIN of its editions, or title and author that match it and not
+  the linked book), the link is still kept, with a warning in the log and in
+  System, Status until restart. Links with no import behind them change as
+  before, with a log line. Manual imports of files already in the library
+  now write a "Book File Imported" history entry so the rescan can see them.
+  No migration. Fork only for now.
 
 ## Language aliases
 
