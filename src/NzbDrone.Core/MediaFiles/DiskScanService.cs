@@ -46,6 +46,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IMakeImportDecision _importDecisionMaker;
         private readonly IImportApprovedBooks _importApprovedTracks;
         private readonly IRescanLinkGuard _rescanLinkGuard;
+        private readonly IRescanInPlaceUpdate _rescanInPlaceUpdate;
         private readonly IAuthorService _authorService;
         private readonly IMediaFileTableCleanupService _mediaFileTableCleanupService;
         private readonly IRootFolderService _rootFolderService;
@@ -59,6 +60,7 @@ namespace NzbDrone.Core.MediaFiles
                                IMakeImportDecision importDecisionMaker,
                                IImportApprovedBooks importApprovedTracks,
                                IRescanLinkGuard rescanLinkGuard,
+                               IRescanInPlaceUpdate rescanInPlaceUpdate,
                                IAuthorService authorService,
                                IRootFolderService rootFolderService,
                                IMediaFileTableCleanupService mediaFileTableCleanupService,
@@ -73,6 +75,7 @@ namespace NzbDrone.Core.MediaFiles
             _importDecisionMaker = importDecisionMaker;
             _importApprovedTracks = importApprovedTracks;
             _rescanLinkGuard = rescanLinkGuard;
+            _rescanInPlaceUpdate = rescanInPlaceUpdate;
             _authorService = authorService;
             _mediaFileTableCleanupService = mediaFileTableCleanupService;
             _rootFolderService = rootFolderService;
@@ -167,6 +170,9 @@ namespace NzbDrone.Core.MediaFiles
 
             // A file an import linked to its book keeps that book, whatever the rescan matched it to
             _rescanLinkGuard.KeepImportedLinks(decisions);
+
+            // A file already linked to the book it matched is updated in place below, not imported again
+            _rescanInPlaceUpdate.KeepLinkedFilesInPlace(decisions);
 
             decisionsStopwatch.Stop();
             _logger.Debug("Import decisions complete [{0}]", decisionsStopwatch.Elapsed);
