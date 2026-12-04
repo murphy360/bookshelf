@@ -103,6 +103,16 @@ Listed here as they land, newest last. Where each one stands upstream is in
   before, with a log line. Manual imports of files already in the library
   now write a "Book File Imported" history entry so the rescan can see them.
   No migration. Fork only for now.
+- **A library rescan updates a linked file in place when only its tags,
+  size or modified time changed**: when a rescan matches a changed file to
+  the book its book file record is already linked to (same path), the
+  record is updated (size, modified, media info, quality) and nothing is
+  imported: no new record or id, no delete of old files, no tag write,
+  rename or "imported" history (an info log line). Upstream re-imports such
+  a file, which deletes and re-adds every record of the book whenever
+  another tool fills in a tag. New files, matches to another book (see the
+  entry above) and downloads import as before. No migration. Fork only for
+  now.
 
 ## Language aliases
 

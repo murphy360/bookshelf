@@ -560,5 +560,111 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
                                           l[0].MediaInfo.AudioFormat == localTrack.FileTrackInfo.MediaInfo.AudioFormat)),
                         Times.Once());
         }
+
+        private ImportDecision<LocalBook> GivenLinkedFileChanged(string path, long size, DateTime modified, int linkedBookId)
+        {
+            var book = new Book { Id = 122, Title = "Wizard and Glass" };
+            var edition = new Edition { Id = 378914, BookId = 122, Title = "Wizard and Glass" };
+            var linkedEdition = linkedBookId == 122 ? edition : new Edition { Id = 378900, BookId = linkedBookId };
+
+            var linkedFile = new BookFile
+            {
+                Id = 2961,
+                Path = path,
+                Size = 50,
+                Modified = new DateTime(2019, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+                EditionId = linkedEdition.Id,
+                Edition = linkedEdition
+            };
+
+            GivenAuthorFolder();
+            FileSystem.AddFile(path, new MockFileData("".PadRight((int)size)) { LastWriteTime = modified });
+
+            Mocker.GetMock<IDiskProvider>()
+                .Setup(s => s.GetFileInfos(It.IsAny<string>(), true))
+                .Returns(new List<IFileInfo> { DiskProvider.GetFileInfo(path) });
+
+            Mocker.GetMock<IMediaFileService>()
+                .Setup(x => x.GetFilesWithBasePath(_author.Path))
+                .Returns(new List<BookFile> { linkedFile });
+
+            Mocker.GetMock<IMediaFileService>()
+                .Setup(x => x.GetFileWithPath(It.IsAny<List<string>>()))
+                .Returns(new List<BookFile> { linkedFile });
+
+            var localTrack = new LocalBook
+            {
+                Author = _author,
+                Book = book,
+                Edition = edition,
+                Path = path,
+                Size = size,
+                Modified = modified,
+                ExistingFile = true,
+                Quality = new QualityModel(Quality.MP3),
+                FileTrackInfo = new ParsedTrackInfo
+                {
+                    SeriesTitle = "The Dark Tower",
+                    MediaInfo = Builder<MediaInfoModel>.CreateNew().Build()
+                }
+            };
+
+            var decision = new ImportDecision<LocalBook>(localTrack);
+
+            Mocker.GetMock<IMakeImportDecision>()
+                .Setup(x => x.GetImportDecisions(It.IsAny<List<IFileInfo>>(), It.IsAny<IdentificationOverrides>(), It.IsAny<ImportDecisionMakerInfo>(), It.IsAny<ImportDecisionMakerConfig>()))
+                .Returns(new List<ImportDecision<LocalBook>> { decision });
+
+            Mocker.SetConstant<IRescanInPlaceUpdate>(Mocker.Resolve<RescanInPlaceUpdate>());
+
+            return decision;
+        }
+
+        [TestCase(50, TestName = "tag-only change")]
+        [TestCase(150, TestName = "size change from added cover art")]
+        public void should_update_a_linked_file_in_place_without_importing_it(int size)
+        {
+            var path = Path.Combine(_author.Path, "Wizard and Glass", "01.mp3");
+            var modified = new DateTime(2026, 12, 4, 0, 0, 0, DateTimeKind.Utc);
+
+            var decision = GivenLinkedFileChanged(path, size, modified, 122);
+
+            Subject.Scan(new List<string> { _author.Path });
+
+            decision.Approved.Should().BeFalse();
+
+            Mocker.GetMock<IImportApprovedBooks>()
+                .Verify(x => x.Import(It.Is<List<ImportDecision<LocalBook>>>(l => l.Any(d => d.Approved)), It.IsAny<bool>(), It.IsAny<NzbDrone.Core.Download.DownloadClientItem>(), It.IsAny<ImportMode>()),
+                        Times.Never());
+
+            Mocker.GetMock<IMediaFileService>()
+                .Verify(x => x.AddMany(It.Is<List<BookFile>>(l => l.Count > 0)), Times.Never());
+
+            Mocker.GetMock<IMediaFileService>()
+                .Verify(x => x.Update(It.Is<List<BookFile>>(
+                                          l => l.Count == 1 &&
+                                          l[0].Id == 2961 &&
+                                          l[0].EditionId == 378914 &&
+                                          l[0].Size == size &&
+                                          l[0].Modified == modified)),
+                        Times.Once());
+        }
+
+        [Test]
+        public void should_still_pass_a_match_to_another_book_on_to_import()
+        {
+            var path = Path.Combine(_author.Path, "Wizard and Glass", "01.mp3");
+
+            var decision = GivenLinkedFileChanged(path, 50, new DateTime(2026, 12, 4, 0, 0, 0, DateTimeKind.Utc), 57);
+
+            Subject.Scan(new List<string> { _author.Path });
+
+            // the link guard (auto-mocked here) decides; this step leaves it alone
+            decision.Approved.Should().BeTrue();
+
+            Mocker.GetMock<IImportApprovedBooks>()
+                .Verify(x => x.Import(It.Is<List<ImportDecision<LocalBook>>>(l => l.Count == 1 && l[0].Approved), false, null, ImportMode.Auto),
+                        Times.Once());
+        }
     }
 }
