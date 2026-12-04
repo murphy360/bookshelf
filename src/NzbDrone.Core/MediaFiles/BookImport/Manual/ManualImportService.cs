@@ -349,7 +349,8 @@ namespace NzbDrone.Core.MediaFiles.BookImport.Manual
                         IndexerFlags = (IndexerFlags)file.IndexerFlags,
                         Author = author,
                         Book = book,
-                        Edition = edition
+                        Edition = edition,
+                        ManualImport = true
                     };
 
                     var importDecision = new ImportDecision<LocalBook>(localTrack);

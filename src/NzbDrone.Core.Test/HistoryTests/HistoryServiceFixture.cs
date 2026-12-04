@@ -70,5 +70,49 @@ namespace NzbDrone.Core.Test.HistoryTests
             Mocker.GetMock<IHistoryRepository>()
                 .Verify(v => v.Insert(It.Is<EntityHistory>(h => h.SourceTitle == Path.GetFileNameWithoutExtension(localTrack.Path))));
         }
+
+        [Test]
+        public void should_record_a_manual_import_of_a_file_already_in_the_library()
+        {
+            var author = Builder<Author>.CreateNew().Build();
+            var trackFile = Builder<BookFile>.CreateNew()
+                .With(f => f.SceneName = null)
+                .With(f => f.Author = author)
+                .Build();
+
+            var localTrack = new LocalBook
+            {
+                Author = author,
+                Book = new Book { Id = 669 },
+                Path = @"C:\Test\Library\Author - Book.mp3",
+                ManualImport = true
+            };
+
+            Subject.Handle(new TrackImportedEvent(localTrack, trackFile, new List<BookFile>(), false, null));
+
+            Mocker.GetMock<IHistoryRepository>()
+                .Verify(v => v.Insert(It.Is<EntityHistory>(h => h.EventType == EntityHistoryEventType.BookFileImported &&
+                                                                h.BookId == 669 &&
+                                                                h.Data[HistoryService.MANUAL_IMPORT] == "True")));
+        }
+
+        [Test]
+        public void should_not_record_a_rescan_of_a_file_already_in_the_library()
+        {
+            var author = Builder<Author>.CreateNew().Build();
+            var trackFile = Builder<BookFile>.CreateNew().With(f => f.Author = author).Build();
+
+            var localTrack = new LocalBook
+            {
+                Author = author,
+                Book = new Book { Id = 669 },
+                Path = @"C:\Test\Library\Author - Book.mp3"
+            };
+
+            Subject.Handle(new TrackImportedEvent(localTrack, trackFile, new List<BookFile>(), false, null));
+
+            Mocker.GetMock<IHistoryRepository>()
+                .Verify(v => v.Insert(It.IsAny<EntityHistory>()), Times.Never());
+        }
     }
 }

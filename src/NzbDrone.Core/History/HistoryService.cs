@@ -42,6 +42,8 @@ namespace NzbDrone.Core.History
                                   IHandle<AuthorDeletedEvent>,
                                   IHandle<DownloadIgnoredEvent>
     {
+        public const string MANUAL_IMPORT = "ManualImport";
+
         private readonly IHistoryRepository _historyRepository;
         private readonly Logger _logger;
 
@@ -210,14 +212,16 @@ namespace NzbDrone.Core.History
 
         public void Handle(TrackImportedEvent message)
         {
-            if (!message.NewDownload)
+            // A manual import of a file already in the library is recorded too: a library rescan keeps
+            // the book it set (RescanLinkGuard)
+            if (!message.NewDownload && !message.BookInfo.ManualImport)
             {
                 return;
             }
 
             var downloadId = message.DownloadId;
 
-            if (downloadId.IsNullOrWhiteSpace())
+            if (downloadId.IsNullOrWhiteSpace() && message.NewDownload)
             {
                 downloadId = FindDownloadId(message);
             }
@@ -241,6 +245,11 @@ namespace NzbDrone.Core.History
             history.Data.Add("ReleaseGroup", message.BookInfo.ReleaseGroup);
             history.Data.Add("Size", message.BookInfo.Size.ToString());
             history.Data.Add("IndexerFlags", message.BookInfo.IndexerFlags.ToString());
+
+            if (message.BookInfo.ManualImport)
+            {
+                history.Data.Add(MANUAL_IMPORT, bool.TrueString);
+            }
 
             _historyRepository.Insert(history);
         }
